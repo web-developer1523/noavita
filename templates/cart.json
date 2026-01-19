@@ -59,9 +59,13 @@
       },
       "settings": {
         "section_width": "page-width",
-        "color_scheme": "",
+        "color_scheme": "scheme-d9015349-e8f0-417f-8f84-304c69f6235e",
         "padding-block-start": 32,
-        "padding-block-end": 0
+        "padding-block-end": 0,
+        "enable_addon_popup": true,
+        "addon_variant_id": "42790020055130",
+        "addon_popup_text": "Would you wish to add a Gua Sha?",
+        "addon_button_text": "Add Gua Sha"
       }
     },
     "product_list_NNFgcy": {
@@ -237,6 +241,7 @@
           ]
         }
       },
+      "disabled": true,
       "name": "Featured collection",
       "settings": {
         "collection": "all",

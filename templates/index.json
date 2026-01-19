@@ -3083,6 +3083,10 @@
           ]
         }
       },
+      "custom_css": [
+        ".reverse .product-information__grid .product-information__media {grid-column: 3/4 !important; grid-row: 1;}",
+        ".reverse .product-details {grid-column: 2/4 !important; grid-row: 1;}"
+      ],
       "name": "t:names.featured_product_information",
       "settings": {
         "custom-class": "cst-featured-products reverse",
