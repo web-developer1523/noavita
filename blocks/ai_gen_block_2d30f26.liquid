@@ -1,0 +1,616 @@
+{% doc %}
+  @prompt
+    page for how to videos 
+{% enddoc %}
+{% assign ai_gen_id = block.id | replace: '_', '' | downcase %}
+
+{% style %}
+  .ai-video-gallery-{{ ai_gen_id }} {
+    display: block;
+    width: 100%;
+    padding: {{ block.settings.section_padding }}px 20px;
+    background-color: {{ block.settings.background_color }};
+  }
+
+  .ai-video-gallery-container-{{ ai_gen_id }} {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+
+  .ai-video-gallery-header-{{ ai_gen_id }} {
+    text-align: {{ block.settings.text_alignment }};
+    margin-bottom: 40px;
+  }
+
+  .ai-video-gallery-title-{{ ai_gen_id }} {
+    font-size: {{ block.settings.title_size }}px;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 16px;
+  }
+
+  .ai-video-gallery-description-{{ ai_gen_id }} {
+    font-size: {{ block.settings.description_size }}px;
+    color: {{ block.settings.text_color }};
+    opacity: 0.8;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .ai-video-gallery-grid-{{ ai_gen_id }} {
+    display: grid;
+    grid-template-columns: repeat({{ block.settings.columns_desktop }}, 1fr);
+    gap: {{ block.settings.grid_gap }}px;
+    margin-bottom: 40px;
+  }
+
+  .ai-video-card-{{ ai_gen_id }} {
+    background-color: {{ block.settings.card_background }};
+    border-radius: {{ block.settings.card_border_radius }}px;
+    overflow: hidden;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+  }
+
+  .ai-video-card-{{ ai_gen_id }}:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+  }
+
+  .ai-video-thumbnail-{{ ai_gen_id }} {
+    position: relative;
+    width: 100%;
+    padding-bottom: 56.25%;
+    background-color: #f4f4f4;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .ai-video-thumbnail-{{ ai_gen_id }} iframe,
+  .ai-video-thumbnail-{{ ai_gen_id }} video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .ai-video-placeholder-{{ ai_gen_id }} {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #f4f4f4;
+  }
+
+  .ai-video-placeholder-{{ ai_gen_id }} svg {
+    width: 80px;
+    height: 80px;
+    opacity: 0.3;
+  }
+
+  .ai-video-play-button-{{ ai_gen_id }} {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 60px;
+    height: 60px;
+    background-color: {{ block.settings.play_button_color }};
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: transform 0.3s ease, background-color 0.3s ease;
+    z-index: 2;
+  }
+
+  .ai-video-play-button-{{ ai_gen_id }}:hover {
+    transform: translate(-50%, -50%) scale(1.1);
+    background-color: {{ block.settings.play_button_hover_color }};
+  }
+
+  .ai-video-play-button-{{ ai_gen_id }} svg {
+    width: 24px;
+    height: 24px;
+    fill: {{ block.settings.play_button_icon_color }};
+    margin-left: 4px;
+  }
+
+  .ai-video-content-{{ ai_gen_id }} {
+    padding: 20px;
+  }
+
+  .ai-video-card-title-{{ ai_gen_id }} {
+    font-size: 18px;
+    font-weight: 600;
+    color: {{ block.settings.text_color }};
+    margin: 0 0 8px;
+  }
+
+  .ai-video-card-description-{{ ai_gen_id }} {
+    font-size: 14px;
+    color: {{ block.settings.text_color }};
+    opacity: 0.7;
+    margin: 0;
+    line-height: 1.5;
+  }
+
+  .ai-video-empty-state-{{ ai_gen_id }} {
+    text-align: center;
+    padding: 60px 20px;
+    color: {{ block.settings.text_color }};
+    opacity: 0.6;
+  }
+
+  @media screen and (max-width: 989px) {
+    .ai-video-gallery-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_tablet }}, 1fr);
+    }
+
+    .ai-video-gallery-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.8);
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .ai-video-gallery-grid-{{ ai_gen_id }} {
+      grid-template-columns: repeat({{ block.settings.columns_mobile }}, 1fr);
+    }
+
+    .ai-video-gallery-title-{{ ai_gen_id }} {
+      font-size: calc({{ block.settings.title_size }}px * 0.7);
+    }
+
+    .ai-video-gallery-{{ ai_gen_id }} {
+      padding: {{ block.settings.section_padding | times: 0.6 }}px 16px;
+    }
+  }
+{% endstyle %}
+
+<how-to-videos-{{ ai_gen_id }} class="ai-video-gallery-{{ ai_gen_id }}" {{ block.shopify_attributes }}>
+  <div class="ai-video-gallery-container-{{ ai_gen_id }}">
+    {% if block.settings.title != blank or block.settings.description != blank %}
+      <div class="ai-video-gallery-header-{{ ai_gen_id }}">
+        {% if block.settings.title != blank %}
+          <h2 class="ai-video-gallery-title-{{ ai_gen_id }}">{{ block.settings.title }}</h2>
+        {% endif %}
+        {% if block.settings.description != blank %}
+          <div class="ai-video-gallery-description-{{ ai_gen_id }}">{{ block.settings.description }}</div>
+        {% endif %}
+      </div>
+    {% endif %}
+
+    {% assign has_videos = false %}
+    {% for i in (1..6) %}
+      {% liquid
+        assign video_url_key = 'video_url_' | append: i
+        assign video_url = block.settings[video_url_key]
+        if video_url != blank
+          assign has_videos = true
+          break
+        endif
+      %}
+    {% endfor %}
+
+    {% if has_videos %}
+      <div class="ai-video-gallery-grid-{{ ai_gen_id }}">
+        {% for i in (1..6) %}
+          {% liquid
+            assign video_url_key = 'video_url_' | append: i
+            assign video_title_key = 'video_title_' | append: i
+            assign video_description_key = 'video_description_' | append: i
+            
+            assign video_url = block.settings[video_url_key]
+            assign video_title = block.settings[video_title_key]
+            assign video_description = block.settings[video_description_key]
+          %}
+
+          {% if video_url != blank %}
+            <div class="ai-video-card-{{ ai_gen_id }}">
+              <div class="ai-video-thumbnail-{{ ai_gen_id }}" data-video-index="{{ i }}">
+                {% if video_url contains 'youtube.com' or video_url contains 'youtu.be' %}
+                  {% liquid
+                    assign video_id = ''
+                    if video_url contains 'youtube.com/watch?v='
+                      assign video_id = video_url | split: 'v=' | last | split: '&' | first
+                    elsif video_url contains 'youtu.be/'
+                      assign video_id = video_url | split: 'youtu.be/' | last | split: '?' | first
+                    endif
+                  %}
+                  {% if video_id != blank %}
+                    <iframe
+                      src="https://www.youtube.com/embed/{{ video_id }}"
+                      frameborder="0"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowfullscreen
+                      loading="lazy"
+                    ></iframe>
+                  {% else %}
+                    <div class="ai-video-placeholder-{{ ai_gen_id }}">
+                      {{ 'image' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                {% elsif video_url contains 'vimeo.com' %}
+                  {% assign video_id = video_url | split: 'vimeo.com/' | last | split: '/' | first %}
+                  {% if video_id != blank %}
+                    <iframe
+                      src="https://player.vimeo.com/video/{{ video_id }}"
+                      frameborder="0"
+                      allow="autoplay; fullscreen; picture-in-picture"
+                      allowfullscreen
+                      loading="lazy"
+                    ></iframe>
+                  {% else %}
+                    <div class="ai-video-placeholder-{{ ai_gen_id }}">
+                      {{ 'image' | placeholder_svg_tag }}
+                    </div>
+                  {% endif %}
+                {% else %}
+                  <div class="ai-video-placeholder-{{ ai_gen_id }}">
+                    {{ 'image' | placeholder_svg_tag }}
+                  </div>
+                {% endif %}
+              </div>
+
+              {% if video_title != blank or video_description != blank %}
+                <div class="ai-video-content-{{ ai_gen_id }}">
+                  {% if video_title != blank %}
+                    <h3 class="ai-video-card-title-{{ ai_gen_id }}">{{ video_title }}</h3>
+                  {% endif %}
+                  {% if video_description != blank %}
+                    <p class="ai-video-card-description-{{ ai_gen_id }}">{{ video_description }}</p>
+                  {% endif %}
+                </div>
+              {% endif %}
+            </div>
+          {% endif %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="ai-video-empty-state-{{ ai_gen_id }}">
+        <p>Add video URLs to display your how-to videos</p>
+      </div>
+    {% endif %}
+  </div>
+</how-to-videos-{{ ai_gen_id }}>
+
+<script>
+  (function() {
+    class HowToVideos{{ ai_gen_id }} extends HTMLElement {
+      constructor() {
+        super();
+      }
+
+      connectedCallback() {
+        this.setupVideoCards();
+      }
+
+      setupVideoCards() {
+        const videoCards = this.querySelectorAll('.ai-video-card-{{ ai_gen_id }}');
+        
+        videoCards.forEach((card) => {
+          const thumbnail = card.querySelector('.ai-video-thumbnail-{{ ai_gen_id }}');
+          const iframe = thumbnail.querySelector('iframe');
+          
+          if (iframe) {
+            thumbnail.addEventListener('click', function() {
+              const currentSrc = iframe.src;
+              if (currentSrc.includes('youtube.com')) {
+                if (!currentSrc.includes('autoplay=1')) {
+                  iframe.src = currentSrc + (currentSrc.includes('?') ? '&' : '?') + 'autoplay=1';
+                }
+              } else if (currentSrc.includes('vimeo.com')) {
+                if (!currentSrc.includes('autoplay=1')) {
+                  iframe.src = currentSrc + (currentSrc.includes('?') ? '&' : '?') + 'autoplay=1';
+                }
+              }
+            });
+          }
+        });
+      }
+    }
+
+    customElements.define('how-to-videos-{{ ai_gen_id }}', HowToVideos{{ ai_gen_id }});
+  })();
+</script>
+
+{% schema %}
+{
+  "name": "How-to videos",
+  "tag": null,
+  "settings": [
+    {
+      "type": "header",
+      "content": "Section content"
+    },
+    {
+      "type": "text",
+      "id": "title",
+      "label": "Title",
+      "default": "How-To Videos"
+    },
+    {
+      "type": "textarea",
+      "id": "description",
+      "label": "Description",
+      "default": "Watch our helpful video tutorials to get the most out of your products"
+    },
+    {
+      "type": "select",
+      "id": "text_alignment",
+      "label": "Text alignment",
+      "options": [
+        {
+          "value": "left",
+          "label": "Left"
+        },
+        {
+          "value": "center",
+          "label": "Center"
+        },
+        {
+          "value": "right",
+          "label": "Right"
+        }
+      ],
+      "default": "center"
+    },
+    {
+      "type": "header",
+      "content": "Video 1"
+    },
+    {
+      "type": "url",
+      "id": "video_url_1",
+      "label": "Video URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_1",
+      "label": "Video title"
+    },
+    {
+      "type": "textarea",
+      "id": "video_description_1",
+      "label": "Video description"
+    },
+    {
+      "type": "header",
+      "content": "Video 2"
+    },
+    {
+      "type": "url",
+      "id": "video_url_2",
+      "label": "Video URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_2",
+      "label": "Video title"
+    },
+    {
+      "type": "textarea",
+      "id": "video_description_2",
+      "label": "Video description"
+    },
+    {
+      "type": "header",
+      "content": "Video 3"
+    },
+    {
+      "type": "url",
+      "id": "video_url_3",
+      "label": "Video URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_3",
+      "label": "Video title"
+    },
+    {
+      "type": "textarea",
+      "id": "video_description_3",
+      "label": "Video description"
+    },
+    {
+      "type": "header",
+      "content": "Video 4"
+    },
+    {
+      "type": "url",
+      "id": "video_url_4",
+      "label": "Video URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_4",
+      "label": "Video title"
+    },
+    {
+      "type": "textarea",
+      "id": "video_description_4",
+      "label": "Video description"
+    },
+    {
+      "type": "header",
+      "content": "Video 5"
+    },
+    {
+      "type": "url",
+      "id": "video_url_5",
+      "label": "Video URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_5",
+      "label": "Video title"
+    },
+    {
+      "type": "textarea",
+      "id": "video_description_5",
+      "label": "Video description"
+    },
+    {
+      "type": "header",
+      "content": "Video 6"
+    },
+    {
+      "type": "url",
+      "id": "video_url_6",
+      "label": "Video URL"
+    },
+    {
+      "type": "text",
+      "id": "video_title_6",
+      "label": "Video title"
+    },
+    {
+      "type": "textarea",
+      "id": "video_description_6",
+      "label": "Video description"
+    },
+    {
+      "type": "header",
+      "content": "Layout"
+    },
+    {
+      "type": "range",
+      "id": "columns_desktop",
+      "label": "Columns on desktop",
+      "min": 1,
+      "max": 4,
+      "step": 1,
+      "default": 3
+    },
+    {
+      "type": "range",
+      "id": "columns_tablet",
+      "label": "Columns on tablet",
+      "min": 1,
+      "max": 3,
+      "step": 1,
+      "default": 2
+    },
+    {
+      "type": "select",
+      "id": "columns_mobile",
+      "label": "Columns on mobile",
+      "options": [
+        {
+          "value": "1",
+          "label": "1"
+        },
+        {
+          "value": "2",
+          "label": "2"
+        }
+      ],
+      "default": "1"
+    },
+    {
+      "type": "range",
+      "id": "grid_gap",
+      "label": "Grid gap",
+      "min": 10,
+      "max": 50,
+      "step": 5,
+      "unit": "px",
+      "default": 20
+    },
+    {
+      "type": "header",
+      "content": "Style"
+    },
+    {
+      "type": "color",
+      "id": "background_color",
+      "label": "Background color",
+      "default": "#ffffff"
+    },
+    {
+      "type": "color",
+      "id": "text_color",
+      "label": "Text color",
+      "default": "#140a05"
+    },
+    {
+      "type": "color",
+      "id": "card_background",
+      "label": "Card background",
+      "default": "#ffffff"
+    },
+    {
+      "type": "range",
+      "id": "card_border_radius",
+      "label": "Card border radius",
+      "min": 0,
+      "max": 20,
+      "step": 2,
+      "unit": "px",
+      "default": 8
+    },
+    {
+      "type": "range",
+      "id": "section_padding",
+      "label": "Section padding",
+      "min": 20,
+      "max": 100,
+      "step": 10,
+      "unit": "px",
+      "default": 60
+    },
+    {
+      "type": "range",
+      "id": "title_size",
+      "label": "Title size",
+      "min": 20,
+      "max": 60,
+      "step": 2,
+      "unit": "px",
+      "default": 32
+    },
+    {
+      "type": "range",
+      "id": "description_size",
+      "label": "Description size",
+      "min": 12,
+      "max": 24,
+      "step": 1,
+      "unit": "px",
+      "default": 16
+    },
+    {
+      "type": "header",
+      "content": "Play button"
+    },
+    {
+      "type": "color",
+      "id": "play_button_color",
+      "label": "Background color",
+      "default": "#512815"
+    },
+    {
+      "type": "color",
+      "id": "play_button_hover_color",
+      "label": "Hover background color",
+      "default": "#140a05"
+    },
+    {
+      "type": "color",
+      "id": "play_button_icon_color",
+      "label": "Icon color",
+      "default": "#ffffff"
+    }
+  ],
+  "presets": [
+    {
+      "name": "How-to videos"
+    }
+  ]
+}
+{% endschema %}
