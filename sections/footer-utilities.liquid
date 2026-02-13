@@ -10,6 +10,19 @@
     style="{% render 'spacing-style', settings: section.settings %} --border-width: {{ section.settings.divider_thickness }}px; --gap: {{ section.settings.gap }}px;"
     data-testid="footer-utilities"
   >
+    {% comment %} orphna link {% endcomment %}
+         <div style="display:none;">
+      <a href="https://noavita.com/pages/contact-us">https://noavita.com/pages/contact-us</a> 
+      <a href="https://noavita.com/pages/home">https://noavita.com/pages/home</a>
+      <a href="https://noavita.com/blogs/news">https://noavita.com/blogs/news</a>
+      <a href="https://noavita.com/pages/joy-subscription">https://noavita.com/pages/joy-subscription</a> 
+      <a href="https://noavita.com/collections/beauty-example-products ">https://noavita.com/collections/beauty-example-products</a>
+      <a href="https://noavita.com/pages/accessibility-statement">https://noavita.com/pages/accessibility-statement</a>
+      <a href="https://noavita.com/collections/frontpage">https://noavita.com/collections/frontpage</a> 
+      <a href="https://noavita.com/pages/privacy-policy">https://noavita.com/pages/privacy-policy</a>
+      <a href="https://noavita.com/pages/about-us">https://noavita.com/pages/about-us</a>
+    </div>
+     {% comment %} end {% endcomment %}
     {% content_for 'blocks' %}
   </div>
 </div>

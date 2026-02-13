@@ -87,7 +87,7 @@
     <div class="cart-addon-popup__content">
       <button class="cart-addon-popup__close" aria-label="Close popup">×</button>
       <div class="cart-addon-popup__body">
-        <h3 class="cart-addon-popup__title"></h3>
+        <h2 class="cart-addon-popup__title"></h2>
         <div class="cart-addon-popup__image-wrapper">
           <img class="cart-addon-popup__image" src="" alt="" loading="lazy" width="300" height="300">
         </div>
@@ -174,6 +174,7 @@
     .cart__container--extend {
       height: 100%;
     }
+
   }
 
   @media screen and (min-width: 1400px) {
@@ -323,6 +324,9 @@
     .cart-addon-popup__title {
       font-size: 1.25rem;
     }
+    .cart-addon-popup__close{
+      right:5px;
+    }
   }
 
   /* Force show class for debugging */
@@ -448,7 +452,7 @@
 }
 {% endschema %}
 
-<script>
+{% comment %} <script>
 (function() {
   'use strict';
 
@@ -460,8 +464,8 @@
 
   const variantId = popup.dataset.variantId;
   const sectionId = popup.dataset.sectionId;
-  const popupText = popup.dataset.popupText || 'Would you wish to add a Gua Sha?';
-  const buttonText = popup.dataset.buttonText || 'Add Gua Sha';
+  const popupText = popup.dataset.popupText || 'Would you wish to add a Guasha?';
+  const buttonText = popup.dataset.buttonText || 'Add Guasha';
   const productId = popup.dataset.productId;
   const productTitle = popup.dataset.productTitle;
   const productImage = popup.dataset.productImage;
@@ -815,4 +819,562 @@
     hasPrice: !!productPrice
   });
 })();
-</script>
+</script> {% endcomment %}
+<script>
+  (function() {
+    'use strict';
+  
+    function initializeCartAddonPopup() {
+      const popup = document.getElementById('cart-addon-popup');
+      if (!popup) {
+        console.log('Cart addon popup: Element not found');
+        return;
+      }
+  
+      const variantId = popup.dataset.variantId;
+      const sectionId = popup.dataset.sectionId;
+      const popupText = popup.dataset.popupText || 'Would you wish to add a Guasha?';
+      const buttonText = popup.dataset.buttonText || 'Add Guasha';
+      const productId = popup.dataset.productId;
+      const productTitle = popup.dataset.productTitle;
+      const productImage = popup.dataset.productImage;
+      const productPrice = popup.dataset.productPrice;
+  
+      // Normalize variant ID for comparison
+      const normalizedVariantId = variantId ? String(variantId).trim() : null;
+      if (!normalizedVariantId) {
+        console.log('Cart addon popup: No variant ID found');
+        return;
+      }
+  
+      console.log('Cart addon popup: Initialized with variant ID:', normalizedVariantId);
+  
+      // Elements - requery them each time to ensure we have the latest references
+      function getPopupElements() {
+        const currentPopup = document.getElementById('cart-addon-popup');
+        if (!currentPopup) return null;
+        
+        return {
+          popup: currentPopup,
+          overlay: currentPopup.querySelector('.cart-addon-popup__overlay'),
+          closeBtn: currentPopup.querySelector('.cart-addon-popup__close'),
+          titleEl: currentPopup.querySelector('.cart-addon-popup__title'),
+          imageEl: currentPopup.querySelector('.cart-addon-popup__image'),
+          priceEl: currentPopup.querySelector('.cart-addon-popup__price'),
+          buttonEl: currentPopup.querySelector('.cart-addon-popup__button'),
+          buttonTextEl: currentPopup.querySelector('.cart-addon-popup__button-text'),
+          buttonLoadingEl: currentPopup.querySelector('.cart-addon-popup__button-loading')
+        };
+      }
+  
+      // Initialize popup content
+      function initializeContent() {
+        const elements = getPopupElements();
+        if (!elements) return;
+        
+        // Set title and button text
+        if (elements.titleEl) {
+          elements.titleEl.textContent = popupText;
+        }
+        if (elements.buttonTextEl) {
+          elements.buttonTextEl.textContent = buttonText;
+        }
+      }
+  
+      // Clear existing image
+      function clearImage(elements) {
+        if (elements && elements.imageEl) {
+          elements.imageEl.removeAttribute('src');
+          elements.imageEl.removeAttribute('srcset');
+          elements.imageEl.alt = '';
+        }
+      }
+  
+      // Set product image
+      async function setProductImage(elements) {
+        if (!elements || !elements.imageEl) return false;
+        
+        console.log('Cart addon popup: Setting product image');
+        
+        // First try the data attribute from Liquid
+        if (productImage && productImage.trim() !== '') {
+          console.log('Cart addon popup: Using image from data attribute:', productImage);
+          elements.imageEl.src = productImage;
+          elements.imageEl.alt = productTitle || 'Product image';
+          return true;
+        }
+        
+        // If no image in data attribute, try to fetch it
+        console.log('Cart addon popup: No image in data attribute, fetching from API');
+        return await fetchProductImage(elements);
+      }
+  
+      // Set product price
+      function setProductPrice(elements) {
+        if (!elements || !elements.priceEl) return;
+        
+        if (productPrice && productPrice.trim() !== '') {
+          console.log('Cart addon popup: Using price from data attribute:', productPrice);
+          elements.priceEl.textContent = productPrice;
+        } else {
+          console.log('Cart addon popup: No product price in data attribute');
+          // Optionally set a placeholder or fetch price
+          elements.priceEl.textContent = '';
+        }
+      }
+  
+      // Fetch product image and price from various endpoints
+      async function fetchProductImage(elements) {
+        if (!normalizedVariantId || !elements || !elements.imageEl) return false;
+        
+        console.log('Cart addon popup: Fetching product info for variant:', normalizedVariantId);
+        
+        // Try multiple approaches to get the product image
+        
+        // Approach 1: Try to get from /cart.js to find the product handle
+        try {
+          const cartResponse = await fetch('/cart.js');
+          if (cartResponse.ok) {
+            const cartData = await cartResponse.json();
+            console.log('Cart addon popup: Cart data:', cartData);
+            
+            // Look for the variant in cart items
+            const cartItem = cartData.items.find(item => String(item.variant_id) === normalizedVariantId);
+            if (cartItem && cartItem.handle) {
+              console.log('Cart addon popup: Found product handle from cart:', cartItem.handle);
+              // Try to fetch product using the handle
+              const productResponse = await fetch(`/products/${cartItem.handle}.js`);
+              if (productResponse.ok) {
+                const productData = await productResponse.json();
+                return await processProductData(productData, elements, cartItem.variant_id);
+              }
+            }
+          }
+        } catch (error) {
+          console.warn('Cart addon popup: Error fetching from /cart.js:', error);
+        }
+        
+        // Approach 2: Try common product handles
+        const possibleHandles = ['guasha', 'gua-sha', 'gua-sha-stone', 'facial-gua-sha', 'gua-sha-tool'];
+        
+        for (const handle of possibleHandles) {
+          try {
+            console.log(`Cart addon popup: Trying product handle: ${handle}`);
+            const productResponse = await fetch(`/products/${handle}.js`);
+            if (productResponse.ok) {
+              const productData = await productResponse.json();
+              const success = await processProductData(productData, elements, normalizedVariantId);
+              if (success) return true;
+            }
+          } catch (error) {
+            // Continue to next handle
+          }
+        }
+        
+        // Approach 3: Try to get from the cart-addon-popup's parent section or theme settings
+        try {
+          // Look for any product data in the page
+          const productJsonScripts = document.querySelectorAll('script[type="application/json"][data-product-json]');
+          for (const script of productJsonScripts) {
+            try {
+              const productData = JSON.parse(script.textContent);
+              if (productData && productData.variants) {
+                const variant = productData.variants.find(v => String(v.id) === normalizedVariantId);
+                if (variant) {
+                  return await processProductData(productData, elements, normalizedVariantId);
+                }
+              }
+            } catch (e) {
+              // Continue to next script
+            }
+          }
+        } catch (error) {
+          console.warn('Cart addon popup: Error parsing product JSON:', error);
+        }
+        
+        console.warn('Cart addon popup: Could not fetch product image from any source');
+        
+        // Set a placeholder image or hide the image wrapper
+        if (elements.imageEl) {
+          // Hide the image wrapper if no image found
+          const imageWrapper = elements.imageEl.closest('.cart-addon-popup__image-wrapper');
+          if (imageWrapper) {
+            imageWrapper.style.display = 'none';
+          }
+        }
+        
+        return false;
+      }
+  
+      // Process product data and set image and price
+      async function processProductData(productData, elements, targetVariantId) {
+        if (!productData || !elements) return false;
+        
+        console.log('Cart addon popup: Processing product data:', productData.title);
+        
+        let imageUrl = null;
+        let price = null;
+        
+        // Find the specific variant
+        if (productData.variants && Array.isArray(productData.variants)) {
+          const variant = productData.variants.find(v => String(v.id) === String(targetVariantId));
+          
+          if (variant) {
+            console.log('Cart addon popup: Found variant:', variant);
+            
+            // Try to get variant image
+            if (variant.featured_image) {
+              if (typeof variant.featured_image === 'object') {
+                imageUrl = variant.featured_image.src || variant.featured_image.url;
+              } else if (typeof variant.featured_image === 'string') {
+                imageUrl = variant.featured_image;
+              }
+            }
+            
+            // Get variant price
+            if (variant.price) {
+              // Format price
+              const formatter = new Intl.NumberFormat('en-US', {
+                style: 'currency',
+                currency: 'USD',
+                minimumFractionDigits: 2
+              });
+              price = formatter.format(variant.price / 100);
+            }
+          }
+        }
+        
+        // If no variant image, try product featured image
+        if (!imageUrl) {
+          if (productData.featured_image) {
+            if (typeof productData.featured_image === 'object') {
+              imageUrl = productData.featured_image.src || productData.featured_image.url;
+            } else {
+              imageUrl = productData.featured_image;
+            }
+          } else if (productData.images && productData.images.length > 0) {
+            const firstImage = productData.images[0];
+            if (typeof firstImage === 'object') {
+              imageUrl = firstImage.src || firstImage.url;
+            } else {
+              imageUrl = firstImage;
+            }
+          }
+        }
+        
+        // Set the image
+        if (imageUrl && elements.imageEl) {
+          // Ensure URL is absolute and properly formatted
+          if (!imageUrl.startsWith('http') && !imageUrl.startsWith('//')) {
+            imageUrl = window.Shopify?.routes?.root || '/' + imageUrl;
+          }
+          
+          console.log('Cart addon popup: Setting image URL:', imageUrl);
+          elements.imageEl.src = imageUrl;
+          elements.imageEl.alt = productData.title || 'Product image';
+          
+          // Show the image wrapper if it was hidden
+          const imageWrapper = elements.imageEl.closest('.cart-addon-popup__image-wrapper');
+          if (imageWrapper) {
+            imageWrapper.style.display = '';
+          }
+        }
+        
+        // Set the price if not already set
+        if (price && elements.priceEl && !elements.priceEl.textContent) {
+          elements.priceEl.textContent = price;
+        }
+        
+        return !!imageUrl;
+      }
+  
+      // Check if variant is already in cart
+      function isVariantInCart() {
+        // Only look for cart items, exclude the popup itself
+        const cartItems = document.querySelectorAll('.cart-items [data-variant-id], .quantity-selector[data-variant-id], [data-cart-item] [data-variant-id]');
+        console.log('Cart addon popup: Checking cart items, found', cartItems.length, 'items');
+        
+        // Also check cart.js as a fallback
+        const cartForm = document.querySelector('.cart-form');
+        const cartEmpty = !cartForm || cartForm.querySelector('.cart-items__empty-button');
+        
+        if (cartEmpty) {
+          console.log('Cart addon popup: Cart is empty');
+          return false;
+        }
+        
+        for (let item of cartItems) {
+          // Skip the popup element itself
+          if (item.closest('#cart-addon-popup')) {
+            continue;
+          }
+          
+          const itemVariantId = String(item.dataset.variantId || '').trim();
+          if (itemVariantId === normalizedVariantId) {
+            console.log('Cart addon popup: Variant found in cart via DOM');
+            return true;
+          }
+        }
+        
+        console.log('Cart addon popup: Variant not in cart');
+        return false;
+      }
+  
+      // Show popup
+      async function showPopup() {
+        const elements = getPopupElements();
+        if (!elements || !elements.popup) {
+          console.log('Cart addon popup: Popup element not found');
+          return;
+        }
+        
+        console.log('Cart addon popup: showPopup called');
+        
+        // Don't show if cart is empty
+        const cartPage = document.querySelector('.cart-page');
+        if (cartPage && cartPage.classList.contains('cart-page--empty')) {
+          console.log('Cart addon popup: Not showing - cart is empty');
+          return;
+        }
+        
+        // Check if variant is already in cart
+        const inCart = isVariantInCart();
+        console.log('Cart addon popup: Variant in cart?', inCart);
+        
+        if (inCart) {
+          console.log('Cart addon popup: Not showing - variant already in cart');
+          return;
+        }
+  
+        console.log('Cart addon popup: Showing popup now');
+        
+        // Initialize content
+        initializeContent();
+        
+        // Clear existing image and set new one
+        clearImage(elements);
+        const imageSet = await setProductImage(elements);
+        setProductPrice(elements);
+        
+        console.log('Cart addon popup: Image set successfully?', imageSet);
+        
+        // Remove inline style and set display
+        elements.popup.removeAttribute('style');
+        elements.popup.style.display = 'flex';
+        elements.popup.style.visibility = 'visible';
+        elements.popup.style.position = 'fixed';
+        elements.popup.style.zIndex = '99999';
+        document.body.style.overflow = 'hidden';
+      }
+  
+      // Hide popup
+      function hidePopup() {
+        const elements = getPopupElements();
+        if (elements && elements.popup) {
+          elements.popup.style.display = 'none';
+        }
+        document.body.style.overflow = '';
+      }
+  
+      // Add to cart
+      async function addToCart(event) {
+        const elements = getPopupElements();
+        if (!elements || !elements.buttonEl) return;
+        
+        elements.buttonEl.disabled = true;
+        if (elements.buttonTextEl) elements.buttonTextEl.style.display = 'none';
+        if (elements.buttonLoadingEl) elements.buttonLoadingEl.style.display = 'inline';
+  
+        try {
+          const formData = new FormData();
+          formData.append('id', normalizedVariantId);
+          formData.append('quantity', '1');
+          const sectionsToUpdate = ['cart-items-component'];
+          if (sectionId) {
+            sectionsToUpdate.push(sectionId);
+          }
+          formData.append('sections', sectionsToUpdate.join(','));
+  
+          const response = await fetch(Theme.routes.cart_add_url, {
+            method: 'POST',
+            body: formData
+          });
+  
+          const data = await response.json();
+  
+          if (data.errors) {
+            throw new Error(data.errors);
+          }
+  
+          // Dispatch cart update event
+          const cartUpdateEvent = new CustomEvent('cart:update', {
+            bubbles: true,
+            detail: {
+              resource: data,
+              sourceId: normalizedVariantId,
+              data: {
+                source: 'cart-addon-popup',
+                itemCount: 1,
+                productId: productId,
+                variantId: normalizedVariantId,
+                sections: data.sections
+              }
+            }
+          });
+          document.dispatchEvent(cartUpdateEvent);
+  
+          hidePopup();
+        } catch (error) {
+          console.error('Error adding to cart:', error);
+          alert('There was an error adding the item to your cart. Please try again.');
+          if (elements.buttonEl) elements.buttonEl.disabled = false;
+          if (elements.buttonTextEl) elements.buttonTextEl.style.display = 'inline';
+          if (elements.buttonLoadingEl) elements.buttonLoadingEl.style.display = 'none';
+        }
+      }
+  
+      // Set up event listeners
+      function setupEventListeners() {
+        const elements = getPopupElements();
+        if (!elements) return;
+        
+        // Remove existing listeners by cloning and replacing
+        if (elements.closeBtn) {
+          const newCloseBtn = elements.closeBtn.cloneNode(true);
+          elements.closeBtn.parentNode.replaceChild(newCloseBtn, elements.closeBtn);
+          newCloseBtn.addEventListener('click', hidePopup);
+        }
+        
+        if (elements.overlay) {
+          const newOverlay = elements.overlay.cloneNode(true);
+          elements.overlay.parentNode.replaceChild(newOverlay, elements.overlay);
+          newOverlay.addEventListener('click', hidePopup);
+        }
+        
+        if (elements.buttonEl) {
+          const newButton = elements.buttonEl.cloneNode(true);
+          elements.buttonEl.parentNode.replaceChild(newButton, elements.buttonEl);
+          newButton.addEventListener('click', addToCart);
+        }
+      }
+  
+      // Initial setup
+      setupEventListeners();
+      initializeContent();
+      
+      // Don't fetch image immediately - wait for popup to show
+      // This prevents unnecessary API calls
+  
+      // Close on Escape key
+      const escapeHandler = function(e) {
+        if (e.key === 'Escape') {
+          const currentPopup = document.getElementById('cart-addon-popup');
+          if (currentPopup && currentPopup.style.display !== 'none') {
+            hidePopup();
+          }
+        }
+      };
+      document.removeEventListener('keydown', escapeHandler);
+      document.addEventListener('keydown', escapeHandler);
+  
+      // Expose functions for manual testing
+      window.showCartAddonPopup = function() {
+        console.log('Cart addon popup: Manual trigger');
+        showPopup();
+      };
+  
+      window.debugCartAddonPopup = function() {
+        console.log('Cart addon popup: Debug info', {
+          variantId: normalizedVariantId,
+          productImage: productImage,
+          productPrice: productPrice,
+          productTitle: productTitle,
+          popupElement: document.getElementById('cart-addon-popup')
+        });
+        showPopup();
+      };
+  
+      return {
+        showPopup,
+        hidePopup,
+        setupEventListeners,
+        fetchProductImage: () => fetchProductImage(getPopupElements())
+      };
+    }
+  
+    // Initialize popup
+    let popupInstance = initializeCartAddonPopup();
+  
+    // Show popup after page loads
+    function initPopup() {
+      console.log('Cart addon popup: Initializing...');
+      // Wait a bit longer to ensure cart is loaded
+      setTimeout(async function() {
+        if (popupInstance && typeof popupInstance.showPopup === 'function') {
+          await popupInstance.showPopup();
+        }
+      }, 1000);
+    }
+  
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initPopup);
+    } else {
+      initPopup();
+    }
+  
+    // Listen for cart updates
+    document.addEventListener('cart:update', async function() {
+      console.log('Cart addon popup: Cart updated, re-initializing');
+      popupInstance = initializeCartAddonPopup();
+      setTimeout(async function() {
+        if (popupInstance && typeof popupInstance.showPopup === 'function') {
+          await popupInstance.showPopup();
+        }
+      }, 500);
+    });
+  
+    // Listen for AJAX cart updates
+    document.addEventListener('ajaxCart:updated', async function() {
+      console.log('Cart addon popup: AJAX cart updated, re-initializing');
+      popupInstance = initializeCartAddonPopup();
+      setTimeout(async function() {
+        if (popupInstance && typeof popupInstance.showPopup === 'function') {
+          await popupInstance.showPopup();
+        }
+      }, 500);
+    });
+  
+    // Also listen for section render events
+    document.addEventListener('section:render', async function(e) {
+      if (e.detail && e.detail.sectionId && e.detail.sectionId.includes('cart')) {
+        console.log('Cart addon popup: Cart section re-rendered');
+        popupInstance = initializeCartAddonPopup();
+        setTimeout(async function() {
+          if (popupInstance && typeof popupInstance.showPopup === 'function') {
+            await popupInstance.showPopup();
+          }
+        }, 500);
+      }
+    });
+  
+    // MutationObserver to detect when popup is re-added to DOM
+    const observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.type === 'childList') {
+          mutation.addedNodes.forEach(function(node) {
+            if (node.id === 'cart-addon-popup' || (node.nodeType === 1 && node.querySelector && node.querySelector('#cart-addon-popup'))) {
+              console.log('Cart addon popup: Popup added to DOM');
+              popupInstance = initializeCartAddonPopup();
+            }
+          });
+        }
+      });
+    });
+  
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  
+  })();
+  </script>

@@ -88,7 +88,9 @@
   </div>
 {% elsif plain_text != blank %}
   <{{ element }} {{ attributes | strip_newlines | strip }}>
+
     {{ block.settings.text }}
+
   </{{ element }}>
 {% endif %}
 

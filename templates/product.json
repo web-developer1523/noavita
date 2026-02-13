@@ -194,6 +194,10 @@
                   },
                   "blocks": {}
                 },
+                "judge_me_reviews_preview_badge_W8DWXp": {
+                  "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+                  "settings": {}
+                },
                 "price_AJcHqK": {
                   "type": "price",
                   "name": "t:names.product_price",
@@ -253,6 +257,7 @@
               },
               "block_order": [
                 "product_title_akcB3Y",
+                "judge_me_reviews_preview_badge_W8DWXp",
                 "price_AJcHqK",
                 "text_Xfttrr",
                 "super_subscriptions_product_block_zq9ieh"
@@ -1290,16 +1295,16 @@
             "zoom": true,
             "video_loop": false,
             "hide_variants": true,
-            "icons_style": "arrow",
-            "slideshow_controls_style": "counter",
+            "icons_style": "chevron",
+            "slideshow_controls_style": "thumbnails",
             "slideshow_mobile_controls_style": "dots",
-            "thumbnail_position": "right",
+            "thumbnail_position": "bottom",
             "thumbnail_width": 44,
             "thumbnail_radius": 0,
             "padding-block-start": 0,
             "padding-block-end": 0,
-            "padding-inline-start": 0,
-            "padding-inline-end": 0
+            "padding-inline-start": 38,
+            "padding-inline-end": 40
           },
           "blocks": {}
         },
@@ -1324,7 +1329,7 @@
             "border_width": 1,
             "border_opacity": 100,
             "border_radius": 0,
-            "padding-block-start": 24,
+            "padding-block-start": 0,
             "padding-block-end": 24,
             "padding-inline-start": 0,
             "padding-inline-end": 0
@@ -1395,6 +1400,10 @@
                   },
                   "blocks": {}
                 },
+                "judge_me_reviews_preview_badge_ti9nH4": {
+                  "type": "shopify://apps/judge-me-reviews/blocks/preview_badge/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+                  "settings": {}
+                },
                 "price_ecEwYt": {
                   "type": "price",
                   "name": "t:names.product_price",
@@ -1421,6 +1430,7 @@
               },
               "block_order": [
                 "product_title_U9GcT9",
+                "judge_me_reviews_preview_badge_ti9nH4",
                 "price_ecEwYt"
               ]
             },
@@ -1507,6 +1517,7 @@
                 },
                 "accelerated-checkout": {
                   "type": "accelerated-checkout",
+                  "disabled": true,
                   "static": true,
                   "settings": {},
                   "blocks": {}
@@ -1524,19 +1535,68 @@
           ]
         }
       },
-      "disabled": true,
+      "custom_css": [
+        ".reverse .product-information__grid .product-information__media {grid-column: 3/4 !important; grid-row: 1; padding-right: 120px;}",
+        ".reverse .product-details {grid-column: 2/3 !important; grid-row: 1; padding-left: 40px;}",
+        ".cst-featured-products.reverse .product-information__grid {grid-template-columns: 40px auto 1fr 40px;}",
+        ".cst-featured-products a.contents.user-select-text p {color: #512815;}"
+      ],
       "name": "t:names.featured_product_information",
       "settings": {
-        "custom-class": "",
+        "custom-class": "cst-featured-products reverse",
         "product": "guasha",
         "content_width": "content-center-aligned",
         "desktop_media_position": "left",
         "equal_columns": true,
-        "limit_details_width": false,
-        "gap": 48,
+        "limit_details_width": true,
+        "gap": 0,
         "color_scheme": "scheme-d9015349-e8f0-417f-8f84-304c69f6235e",
         "padding-block-start": 40,
-        "padding-block-end": 8
+        "padding-block-end": 40
+      }
+    },
+    "1770025372f3530a7e": {
+      "type": "_blocks",
+      "blocks": {
+        "judge_me_reviews_review_widget_JNwrhm": {
+          "type": "shopify://apps/judge-me-reviews/blocks/review_widget/61ccd3b1-a9f2-4160-9fe9-4fec8413e5d8",
+          "settings": {
+            "review_data": "sample_data",
+            "max_width": 1200,
+            "show_shop_reviews": false,
+            "empty_state": "empty_widget"
+          }
+        }
+      },
+      "block_order": [
+        "judge_me_reviews_review_widget_JNwrhm"
+      ],
+      "settings": {
+        "content_direction": "column",
+        "vertical_on_mobile": true,
+        "horizontal_alignment": "flex-start",
+        "vertical_alignment": "center",
+        "align_baseline": false,
+        "horizontal_alignment_flex_direction_column": "flex-start",
+        "vertical_alignment_flex_direction_column": "center",
+        "gap": 12,
+        "section_width": "page-width",
+        "section_height": "",
+        "section_height_custom": 50,
+        "color_scheme": "",
+        "background_media": "none",
+        "video_position": "cover",
+        "background_image_position": "cover",
+        "border": "none",
+        "border_width": 1,
+        "border_opacity": 100,
+        "border_radius": 0,
+        "toggle_overlay": false,
+        "overlay_color": "#00000026",
+        "overlay_style": "solid",
+        "gradient_direction": "to top",
+        "padding-block-start": 0,
+        "padding-block-end": 0
       }
     }
   },
@@ -1545,6 +1605,7 @@
     "featured_product_information_yiKrQD",
     "main",
     "section_Kwmfab",
-    "featured_product_information_JizPgp"
+    "featured_product_information_JizPgp",
+    "1770025372f3530a7e"
   ]
 }

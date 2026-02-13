@@ -67,7 +67,7 @@
           "static": true,
           "settings": {
             "media_type": "image",
-            "image": "shopify://shop_images/BD8CCD7E-A3F4-44BD-BDB0-2DC071B4B88D.png",
+            "image": "shopify://shop_images/BD8CCD7E-A3F4-44BD-BDB0-2DC071B4B88D.webp",
             "link": "",
             "video_loop": true,
             "video_autoplay": false,
@@ -155,10 +155,9 @@
                 "text_qQAQDP": {
                   "type": "text",
                   "name": "t:names.heading",
-                  "disabled": true,
                   "settings": {
                     "custom-class": "",
-                    "text": "<h2>Our signature product</h2>",
+                    "text": "<h2> Our Story</h2>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
