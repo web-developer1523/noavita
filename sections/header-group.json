@@ -14,20 +14,6 @@
     "header_announcements_CQHGnw": {
       "type": "header-announcements",
       "blocks": {
-        "announcement_7xFE4w": {
-          "type": "_announcement",
-          "name": "t:names.announcement",
-          "settings": {
-            "text": "Valentine’s Day Sale!  Discount Applied at Checkout",
-            "link": "",
-            "font": "var(--font-accent--family)",
-            "font_size": "0.875rem",
-            "weight": "",
-            "letter_spacing": "normal",
-            "case": "none"
-          },
-          "blocks": {}
-        },
         "announcement_LaCV6B": {
           "type": "_announcement",
           "settings": {
@@ -71,7 +57,6 @@
         }
       },
       "block_order": [
-        "announcement_7xFE4w",
         "announcement_LaCV6B",
         "announcement_mVrtQy",
         "announcement_8X9YGy"
