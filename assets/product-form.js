@@ -14,6 +14,95 @@ const ERROR_BUTTON_REENABLE_DELAY = 1000;
 const SUCCESS_MESSAGE_DISPLAY_DURATION = 5000;
 
 /**
+ * @typedef {object} SuperSubscriptionsAddContext
+ * @property {string} sellingPlanId - Selected Super Subscriptions selling plan ID.
+ * @property {number} bulkMultiplier - Bulk quantity multiplier for prepaid plans.
+ * @property {number} quantity - Final cart quantity (user quantity × bulk multiplier).
+ */
+
+/**
+ * Reads bulk quantity settings from the Super Subscriptions app (3-month prepaid = 3, etc.).
+ * @param {string} sellingPlanId
+ * @returns {number}
+ */
+function getSuperSubscriptionsBulkMultiplier(sellingPlanId) {
+  if (!sellingPlanId) return 1;
+
+  const priceLabels = /** @type {Record<string, Record<string, { bulkQuantity?: { enabled?: boolean; value?: number } }>> | undefined} */ (
+    window.sssPriceLabels
+  );
+
+  if (!priceLabels) return 1;
+
+  for (const variantId in priceLabels) {
+    const planData = priceLabels[variantId]?.[sellingPlanId];
+    if (planData?.bulkQuantity?.enabled && planData.bulkQuantity.value) {
+      return planData.bulkQuantity.value;
+    }
+  }
+
+  return 1;
+}
+
+/**
+ * Resolves Super Subscriptions add-to-cart data for a product form.
+ * Returns null for one-time purchases (no selling plan selected).
+ * @param {ProductFormComponent} productForm
+ * @param {HTMLFormElement} form
+ * @returns {SuperSubscriptionsAddContext | null}
+ */
+function getSuperSubscriptionsAddContext(productForm, form) {
+  const scope =
+    productForm.closest('featured-product-information') ||
+    productForm.closest('.shopify-section') ||
+    productForm;
+
+  const widget = scope.querySelector(
+    '.super-simple-subs-wrapper, #super-simple-subs-wrapper-block, [id^="super-simple-subs-wrapper"]'
+  );
+
+  if (!widget) return null;
+
+  const sellingPlanId =
+    widget.querySelector('input[name="selling_plan"]')?.value ||
+    form.querySelector('input[name="selling_plan"]')?.value ||
+    '';
+
+  if (!sellingPlanId) return null;
+
+  const bulkMultiplier = getSuperSubscriptionsBulkMultiplier(sellingPlanId);
+  const quantityInput = /** @type {HTMLInputElement | null} */ (form.querySelector('input[name="quantity"]'));
+  const userQuantity = parseInt(
+    quantityInput?.getAttribute('data-user-quantity') || quantityInput?.value || '1',
+    10
+  );
+
+  return {
+    sellingPlanId,
+    bulkMultiplier,
+    quantity: userQuantity * bulkMultiplier,
+  };
+}
+
+/**
+ * Ensures the product form has an up-to-date selling_plan input for FormData.
+ * @param {HTMLFormElement} form
+ * @param {string} sellingPlanId
+ */
+function syncSuperSubscriptionsSellingPlanInput(form, sellingPlanId) {
+  let sellingPlanInput = /** @type {HTMLInputElement | null} */ (form.querySelector('input[name="selling_plan"]'));
+
+  if (!sellingPlanInput) {
+    sellingPlanInput = document.createElement('input');
+    sellingPlanInput.type = 'hidden';
+    sellingPlanInput.name = 'selling_plan';
+    form.appendChild(sellingPlanInput);
+  }
+
+  sellingPlanInput.value = sellingPlanId;
+}
+
+/**
  * @typedef {HTMLElement & {
  *   source: Element,
  *   destination: Element,
@@ -195,6 +284,9 @@ class ProductFormComponent extends Component {
   /** @type {number | undefined} */
   #timeout;
 
+  /** @type {boolean} */
+  #isSubmitting = false;
+
   connectedCallback() {
     super.connectedCallback();
 
@@ -282,6 +374,8 @@ class ProductFormComponent extends Component {
     // Stop default behaviour from the browser
     event.preventDefault();
 
+    if (this.#isSubmitting) return;
+
     if (this.#timeout) clearTimeout(this.#timeout);
 
     // Query for ALL add-to-cart components
@@ -299,6 +393,15 @@ class ProductFormComponent extends Component {
     const form = this.querySelector('form');
 
     if (!form) throw new Error('Product form element missing');
+
+    const subscriptionAdd = getSuperSubscriptionsAddContext(this, form);
+
+    // Super Subscriptions also intercepts submit for bulk/prepaid plans. Handle here once
+    // so the cart gets a single line item and the theme cart UI still updates.
+    if (subscriptionAdd) {
+      event.stopImmediatePropagation();
+      syncSuperSubscriptionsSellingPlanInput(form, subscriptionAdd.sellingPlanId);
+    }
 
     if (this.refs.quantitySelector?.canAddToCart) {
       const validation = this.refs.quantitySelector.canAddToCart();
@@ -345,6 +448,15 @@ class ProductFormComponent extends Component {
 
     const formData = new FormData(form);
 
+    if (subscriptionAdd) {
+      formData.set('quantity', String(subscriptionAdd.quantity));
+      formData.set('selling_plan', subscriptionAdd.sellingPlanId);
+
+      if (subscriptionAdd.bulkMultiplier > 1) {
+        formData.set('properties[__bulk_quantity]', String(subscriptionAdd.bulkMultiplier));
+      }
+    }
+
     const cartItemsComponents = document.querySelectorAll('cart-items-component');
     let cartItemComponentsSectionIds = [];
     cartItemsComponents.forEach((item) => {
@@ -355,6 +467,8 @@ class ProductFormComponent extends Component {
     });
 
     const fetchCfg = fetchConfig('javascript', { body: formData });
+
+    this.#isSubmitting = true;
 
     fetch(Theme.routes.cart_add_url, {
       ...fetchCfg,
@@ -440,12 +554,17 @@ class ProductFormComponent extends Component {
               sections: response.sections,
             })
           );
+
+          if (this.closest('featured-product-information')) {
+            window.location.href = Theme.routes.cart_url;
+          }
         }
       })
       .catch((error) => {
         console.error(error);
       })
       .finally(() => {
+        this.#isSubmitting = false;
         cartPerformance.measureFromEvent('add:user-action', event);
       });
   }

@@ -2600,7 +2600,35 @@
                 "product_title_nX8HRH": {
                   "type": "product-title",
                   "name": "t:names.title",
+                  "disabled": true,
                   "settings": {
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "h1",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "text_Xpg8GK": {
+                  "type": "text",
+                  "name": "t:names.heading",
+                  "settings": {
+                    "custom-class": "",
+                    "text": "<h2><a href=\"/products/peptide-mouth-tape\" title=\"Peptide Mouth Tape\">{{ closest.product.title }}</a></h2>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -2653,6 +2681,7 @@
               "block_order": [
                 "text_Ky9ft8",
                 "product_title_nX8HRH",
+                "text_Xpg8GK",
                 "judge_me_reviews_preview_badge_cHJeV9",
                 "price_LLR4NU"
               ]
@@ -2907,7 +2936,35 @@
                 "product_title_kJeyWe": {
                   "type": "product-title",
                   "name": "t:names.title",
+                  "disabled": true,
                   "settings": {
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "h1",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "text_T6bGc4": {
+                  "type": "text",
+                  "name": "t:names.heading",
+                  "settings": {
+                    "custom-class": "",
+                    "text": "<h2><a href=\"/products/guasha\" title=\"Guasha\">Guasha</a></h2>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -2988,6 +3045,7 @@
               "block_order": [
                 "text_kTXEUV",
                 "product_title_kJeyWe",
+                "text_T6bGc4",
                 "judge_me_reviews_preview_badge_HFEWXf",
                 "price_inhqj4",
                 "text_xBPCiD"
@@ -3210,7 +3268,35 @@
                 "product_title_8w3VA8": {
                   "type": "product-title",
                   "name": "t:names.title",
+                  "disabled": true,
                   "settings": {
+                    "width": "fit-content",
+                    "max_width": "normal",
+                    "alignment": "left",
+                    "type_preset": "h1",
+                    "font": "var(--font-body--family)",
+                    "font_size": "1rem",
+                    "line_height": "normal",
+                    "letter_spacing": "normal",
+                    "case": "none",
+                    "wrap": "pretty",
+                    "color": "var(--color-foreground)",
+                    "background": false,
+                    "background_color": "#00000026",
+                    "corner_radius": 0,
+                    "padding-block-start": 0,
+                    "padding-block-end": 0,
+                    "padding-inline-start": 0,
+                    "padding-inline-end": 0
+                  },
+                  "blocks": {}
+                },
+                "text_Uj88ad": {
+                  "type": "text",
+                  "name": "t:names.heading",
+                  "settings": {
+                    "custom-class": "",
+                    "text": "<h2><a href=\"/products/dry-brush\" title=\"Dry Brush\">{{ closest.product.title }}</a></h2>",
                     "width": "fit-content",
                     "max_width": "normal",
                     "alignment": "left",
@@ -3264,6 +3350,7 @@
               "block_order": [
                 "text_KYkGmQ",
                 "product_title_8w3VA8",
+                "text_Uj88ad",
                 "judge_me_reviews_preview_badge_CN8L9Y",
                 "price_VT3rPY"
               ]
